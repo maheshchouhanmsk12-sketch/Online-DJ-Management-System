@@ -7,7 +7,7 @@ services:
     healthCheckPath: /
     envVars:
       - key: APP_TIMEZONE
-        value: Asia/Manila
+        value: Asia/Kolkata
       - key: DB_HOST
         sync: false
       - key: DB_PORT

@@ -10,7 +10,7 @@ if (
 
 $timezone = getenv('APP_TIMEZONE');
 if ($timezone === false || $timezone === '') {
-    $timezone = 'Asia/Manila';
+    $timezone = 'Asia/Kolkata';
 }
 ini_set('date.timezone', $timezone);
 date_default_timezone_set($timezone);
