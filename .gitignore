@@ -1,0 +1,18 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Sensitive / unneeded log and default-credential files
+odjms/odjms/database/readme.txt
+odjms/odjms/libs/phpqrcode/*.txt
+
+# Logs and temp files
+*.log
+*.tmp
+
+# OS and IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

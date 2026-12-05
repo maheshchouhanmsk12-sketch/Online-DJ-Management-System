@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+README.md
+render.yaml
+Dockerfile
+.dockerignore
+*.log
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+odjms/odjms/database
+odjms/odjms/build
+odjms/odjms/libs/phpqrcode/*.txt
