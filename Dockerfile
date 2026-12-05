@@ -8,11 +8,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" mysqli pdo_mysql gd \
-    && a2enmod rewrite headers \
+    && a2enmod rewrite headers setenvif \
     && rm -rf /var/lib/apt/lists/*
 
 RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
-    && echo "ServerName localhost" >> /etc/apache2/apache2.conf
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && { \
+        echo "UseCanonicalName Off"; \
+        echo "UseCanonicalPhysicalPort Off"; \
+        echo 'SetEnvIfNoCase X-Forwarded-Proto "https" IS_HTTPS=1'; \
+        echo 'Header always edit Location "^http://([^:/]+):[0-9]+(/.*)?$" "https://$1$2" env=IS_HTTPS'; \
+        echo 'Header always edit Location "^http://([^:/]+)(/.*)?$" "https://$1$2" env=IS_HTTPS'; \
+        echo 'Header always edit Location "^https://([^:/]+):[0-9]+(/.*)?$" "https://$1$2" env=IS_HTTPS'; \
+    } > /etc/apache2/conf-enabled/reverse-proxy.conf
 
 RUN { \
     echo "display_errors = Off"; \

@@ -42,7 +42,7 @@
               <span class="mx-1"><a href="<?= base_url.'classes/Login.php?f=client_logout' ?>"><i class="fa fa-power-off"></i></a></span>
             <?php endif; ?>
             <?php else: ?>
-              <a href="./admin" class="mx-2 text-light">Admin Login</a>
+              <a href="./admin/" class="mx-2 text-light">Admin Login</a>
             <?php endif; ?>
           </div>
         </div>
