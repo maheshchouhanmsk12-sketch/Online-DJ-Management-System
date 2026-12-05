@@ -2,10 +2,10 @@
 // Load optional local .env file without overriding platform environment variables
 if (!function_exists('odjms_load_env_file')) {
     function odjms_load_env_file($envPath) {
-        if (!is_file($envPath) || !is_readable($envPath)) {
+        if (!is_file($envPath)) {
             return;
         }
-        $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         if ($lines === false) {
             return;
         }

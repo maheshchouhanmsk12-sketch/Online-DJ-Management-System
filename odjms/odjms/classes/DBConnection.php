@@ -58,7 +58,10 @@ class DBConnection{
                     $this->conn->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, $verifyCert);
                 }
                 $this->conn->ssl_set(null, null, $caPath, null, null);
-                $flags = $verifyCert ? MYSQLI_CLIENT_SSL : (defined('MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT') ? MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT : MYSQLI_CLIENT_SSL);
+                $flags = MYSQLI_CLIENT_SSL;
+                if (!$verifyCert && defined('MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT')) {
+                    $flags |= MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+                }
             }
 
             $port = !empty($this->port) ? (int)$this->port : 3306;
