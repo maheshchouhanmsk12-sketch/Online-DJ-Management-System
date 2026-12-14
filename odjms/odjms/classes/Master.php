@@ -87,7 +87,8 @@ Class Master extends DBConnection {
 		}else{
 			$sql = "UPDATE `event_list` set {$data} where id = '{$id}' ";
 		}
-		$check = $this->conn->query("SELECT * FROM `event_list` where `name` = '{$name}' and delete_flag = 0 ".((int)$id > 0 ? " and id != '{$id}'" : ""));
+		$escapedName = $this->conn->real_escape_string((string)$name);
+		$check = $this->conn->query("SELECT * FROM `event_list` where `name` = '{$escapedName}' and delete_flag = 0 ".((int)$id > 0 ? " and id != '".(int)$id."'" : ""));
 		if($check->num_rows > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = " Event Name already exists.";
@@ -140,7 +141,8 @@ Class Master extends DBConnection {
 		}else{
 			$sql = "UPDATE `package_list` set {$data} where id = '{$id}' ";
 		}
-		$check = $this->conn->query("SELECT * FROM `package_list` where `name` ='{$name}' and delete_flag = 0 ".((int)$id > 0 ? " and id != '{$id}' " : ""))->num_rows;
+		$escapedName = $this->conn->real_escape_string((string)$name);
+		$check = $this->conn->query("SELECT * FROM `package_list` where `name` ='{$escapedName}' and delete_flag = 0 ".((int)$id > 0 ? " and id != '".(int)$id."' " : ""))->num_rows;
 		if($check > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = " Package already exists.";

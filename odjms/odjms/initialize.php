@@ -150,4 +150,13 @@ if (!defined('DB_SSL')) {
 if (!defined('DB_SSL_CA')) {
     define('DB_SSL_CA', odjms_env(array('DB_SSL_CA', 'DB_SSL_CA_CERT', 'MYSQL_SSL_CA'), ''));
 }
+if (!defined('CF_API_TOKEN')) {
+    define('CF_API_TOKEN', odjms_env(array('CF_API_TOKEN', 'CLOUDFLARE_API_TOKEN'), ''));
+}
+if (!defined('CF_ACCOUNT_ID')) {
+    define('CF_ACCOUNT_ID', odjms_env(array('CF_ACCOUNT_ID', 'CLOUDFLARE_ACCOUNT_ID'), ''));
+}
+if (!defined('CF_D1_DATABASE_ID')) {
+    define('CF_D1_DATABASE_ID', odjms_env(array('CF_D1_DATABASE_ID', 'CLOUDFLARE_D1_DATABASE_ID', 'D1_DATABASE_ID'), ''));
+}
 ?>

@@ -24,7 +24,8 @@ Class Users extends DBConnection {
 				return 4;
 			}
 		}
-		$chk = $this->conn->query("SELECT * FROM `users` where username ='{$username}' ".((int)$id>0? " and id!= '{$id}' " : ""))->num_rows;
+		$escapedUsername = $this->conn->real_escape_string((string)$username);
+		$chk = $this->conn->query("SELECT * FROM `users` where username ='{$escapedUsername}' ".((int)$id>0? " and id!= '".(int)$id."' " : ""))->num_rows;
 		if($chk > 0){
 			return 3;
 			exit;
@@ -32,7 +33,8 @@ Class Users extends DBConnection {
 		foreach($_POST as $k => $v){
 			if(in_array($k,array('firstname','middlename','lastname','username','type'))){
 				if(!empty($data)) $data .=" , ";
-				$data .= " {$k} = '{$v}' ";
+				$escapedVal = $this->conn->real_escape_string((string)$v);
+				$data .= " {$k} = '{$escapedVal}' ";
 			}
 		}
 		if(!empty($password)){
@@ -101,7 +103,8 @@ Class Users extends DBConnection {
 				}
 			}
 			if(isset($uploaded_img)){
-				$this->conn->query("UPDATE users set `avatar` = CONCAT('{$fname}','?v=',unix_timestamp(CURRENT_TIMESTAMP)) where id = '{$id}' ");
+				$avatarVal = $this->conn->real_escape_string($fname.'?v='.time());
+				$this->conn->query("UPDATE users set `avatar` = '{$avatarVal}' where id = '{$id}' ");
 				if($id == $this->settings->userdata('id')){
 						$this->settings->set_userdata('avatar',$fname);
 				}
@@ -139,7 +142,8 @@ Class Users extends DBConnection {
 										 "msg"=>'Old Password is Incorrect'));
 			}
 		}
-		$chk = $this->conn->query("SELECT * FROM `client_list` where email ='{$email}' ".((int)$id>0? " and id!= '{$id}' " : ""))->num_rows;
+		$escapedEmail = $this->conn->real_escape_string((string)$email);
+		$chk = $this->conn->query("SELECT * FROM `client_list` where email ='{$escapedEmail}' ".((int)$id>0? " and id!= '".(int)$id."' " : ""))->num_rows;
 		if($chk > 0){
 			return 3;
 			exit;
@@ -147,7 +151,8 @@ Class Users extends DBConnection {
 		foreach($_POST as $k => $v){
 			if(!in_array($k,array('id','oldpassword','cpassword','password'))){
 				if(!empty($data)) $data .=" , ";
-				$data .= " {$k} = '{$v}' ";
+				$escapedVal = $this->conn->real_escape_string((string)$v);
+				$data .= " {$k} = '{$escapedVal}' ";
 			}
 		}
 		if(!empty($password)){
@@ -218,7 +223,8 @@ Class Users extends DBConnection {
 				}
 			}
 			if(isset($uploaded_img)){
-				$this->conn->query("UPDATE client_list set `avatar` = CONCAT('{$fname}','?v=',unix_timestamp(CURRENT_TIMESTAMP)) where id = '{$id}' ");
+				$avatarVal = $this->conn->real_escape_string($fname.'?v='.time());
+				$this->conn->query("UPDATE client_list set `avatar` = '{$avatarVal}' where id = '{$id}' ");
 				if($id == $this->settings->userdata('id')){
 						$this->settings->set_userdata('avatar',$fname);
 				}

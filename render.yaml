@@ -8,17 +8,9 @@ services:
     envVars:
       - key: APP_TIMEZONE
         value: Asia/Kolkata
-      - key: DB_HOST
+      - key: CF_API_TOKEN
         sync: false
-      - key: DB_PORT
-        value: "3306"
-      - key: DB_USERNAME
+      - key: CF_ACCOUNT_ID
         sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        sync: false
-      - key: DB_SSL
-        value: "false"
-      - key: DB_SSL_CA
+      - key: CF_D1_DATABASE_ID
         sync: false

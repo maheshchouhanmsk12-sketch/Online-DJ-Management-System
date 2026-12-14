@@ -35,12 +35,14 @@ class SystemSettings extends DBConnection{
 	function update_settings_info(){
 		$resp = array('msg' => '');
 		foreach ($_POST as $key => $value) {
-			if(!in_array($key,array("content")))
-			if(isset($_SESSION['system_info'][$key])){
-				$value = str_replace("'", "&apos;", (string)$value);
-				$qry = $this->conn->query("UPDATE system_info set meta_value = '{$value}' where meta_field = '{$key}' ");
-			}else{
-				$qry = $this->conn->query("INSERT into system_info set meta_value = '{$value}', meta_field = '{$key}' ");
+			if(!in_array($key,array("content"))){
+				$escapedKey = $this->conn->real_escape_string((string)$key);
+				$escapedValue = $this->conn->real_escape_string((string)$value);
+				if(isset($_SESSION['system_info'][$key])){
+					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$escapedValue}' where meta_field = '{$escapedKey}' ");
+				}else{
+					$qry = $this->conn->query("INSERT INTO system_info (meta_field, meta_value) VALUES ('{$escapedKey}', '{$escapedValue}') ");
+				}
 			}
 		}
 		if(isset($_POST['content']))
@@ -83,7 +85,7 @@ class SystemSettings extends DBConnection{
 					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$fname}' where meta_field = 'logo' ");
 					if(is_file(base_app.$_SESSION['system_info']['logo'])) unlink(base_app.$_SESSION['system_info']['logo']);
 				}else{
-					$qry = $this->conn->query("INSERT into system_info set meta_value = '{$fname}',meta_field = 'logo' ");
+					$qry = $this->conn->query("INSERT INTO system_info (meta_field, meta_value) VALUES ('logo', '{$fname}') ");
 				}
 				unset($uploaded_img);
 			}
@@ -120,7 +122,7 @@ class SystemSettings extends DBConnection{
 					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$fname}' where meta_field = 'cover' ");
 					if(is_file(base_app.$_SESSION['system_info']['cover'])) unlink(base_app.$_SESSION['system_info']['cover']);
 				}else{
-					$qry = $this->conn->query("INSERT into system_info set meta_value = '{$fname}',meta_field = 'cover' ");
+					$qry = $this->conn->query("INSERT INTO system_info (meta_field, meta_value) VALUES ('cover', '{$fname}') ");
 				}
 				unset($uploaded_img);
 			}

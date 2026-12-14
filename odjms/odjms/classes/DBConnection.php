@@ -1,27 +1,38 @@
 <?php
-if(!defined('DB_SERVER')){
+if (!defined('DB_SERVER')) {
     require_once(__DIR__ . "/../initialize.php");
 }
-class DBConnection{
+require_once(__DIR__ . "/D1Connection.php");
 
+class DBConnection
+{
     private $host = DB_SERVER;
     private $port = DB_PORT;
     private $username = DB_USERNAME;
     private $password = DB_PASSWORD;
     private $database = DB_NAME;
-    
-    public $conn;
-    
-    public function __construct(){
 
+    public $conn;
+
+    public function __construct()
+    {
         if (!isset($this->conn)) {
-            if (function_exists('mysqli_report')) {
-                mysqli_report(MYSQLI_REPORT_OFF);
+            $cfToken = defined('CF_API_TOKEN') ? CF_API_TOKEN : '';
+            $cfAccount = defined('CF_ACCOUNT_ID') ? CF_ACCOUNT_ID : '';
+            $cfDbId = defined('CF_D1_DATABASE_ID') ? CF_D1_DATABASE_ID : '';
+
+            if (!empty($cfToken) && !empty($cfAccount) && !empty($cfDbId)) {
+                $this->conn = new D1MysqliAdapter($cfAccount, $cfDbId, $cfToken);
+                return;
             }
 
             if (empty($this->host) || empty($this->username) || empty($this->database)) {
-                echo 'Database configuration is missing. Please set DB_HOST, DB_USERNAME, DB_PASSWORD, and DB_NAME environment variables.';
+                echo 'Database configuration is missing. Please set CF_API_TOKEN, CF_ACCOUNT_ID, and CF_D1_DATABASE_ID environment variables.';
                 exit;
+            }
+
+            if (function_exists('mysqli_report')) {
+                mysqli_report(MYSQLI_REPORT_OFF);
             }
 
             $this->conn = mysqli_init();
@@ -75,11 +86,12 @@ class DBConnection{
             }
 
             $this->conn->set_charset('utf8mb4');
-        }    
-        
+        }
     }
-    public function __destruct(){
-        if ($this->conn instanceof mysqli && !$this->conn->connect_errno) {
+
+    public function __destruct()
+    {
+        if (class_exists('mysqli', false) && $this->conn instanceof mysqli && !$this->conn->connect_errno) {
             @$this->conn->close();
         }
     }
