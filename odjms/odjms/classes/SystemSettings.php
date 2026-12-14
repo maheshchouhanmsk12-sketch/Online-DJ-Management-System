@@ -14,6 +14,12 @@ class SystemSettings extends DBConnection{
 		// if(!isset($_SESSION['system_info'])){
 			$sql = "SELECT * FROM system_info";
 			$qry = $this->conn->query($sql);
+			if(!$qry && $this->conn instanceof D1MysqliAdapter && stripos((string)$this->conn->error, 'no such table') !== false){
+				require_once(__DIR__ . '/D1SchemaInitializer.php');
+				if(D1SchemaInitializer::initialize($this->conn)){
+					$qry = $this->conn->query($sql);
+				}
+			}
 			if($qry){
 				while($row = $qry->fetch_assoc()){
 					$_SESSION['system_info'][$row['meta_field']] = $row['meta_value'];

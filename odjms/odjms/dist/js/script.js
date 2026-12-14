@@ -53,6 +53,10 @@ $(document).ready(function() {
                         _frm.prepend(_msg)
                         _frm.find('input').addClass('is-invalid')
                         $('[name="username"]').focus()
+                    } else {
+                        var _frm = $('#login-frm')
+                        var _msg = "<div class='alert alert-danger text-white err_msg'><i class='fa fa-exclamation-triangle'></i> " + (resp.error ? resp.error : 'Unable to login due to a server/database error.') + "</div>"
+                        _frm.prepend(_msg)
                     }
                     end_loader()
                 }

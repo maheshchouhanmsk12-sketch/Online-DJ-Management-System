@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../initialize.php';
 require_once __DIR__ . '/../classes/D1Connection.php';
+require_once __DIR__ . '/../classes/D1SchemaInitializer.php';
 
 $cfToken = defined('CF_API_TOKEN') ? CF_API_TOKEN : '';
 $cfAccount = defined('CF_ACCOUNT_ID') ? CF_ACCOUNT_ID : '';
@@ -32,95 +33,9 @@ if (!is_file($sqlFile)) {
     exit(1);
 }
 
-/**
- * Split SQL script into individual statements, preserving BEGIN...END trigger blocks and string literals.
- */
-function splitSqlStatements($sql)
-{
-    $statements = array();
-    $len = strlen($sql);
-    $buf = '';
-    $inSingle = false;
-    $inDouble = false;
-    $inTrigger = false;
-
-    for ($i = 0; $i < $len; $i++) {
-        $ch = $sql[$i];
-        $next = ($i + 1 < $len) ? $sql[$i + 1] : '';
-
-        if (!$inSingle && !$inDouble && $ch === '-' && $next === '-') {
-            while ($i < $len && $sql[$i] !== "\n") {
-                $i++;
-            }
-            continue;
-        }
-
-        $buf .= $ch;
-
-        if ($inSingle) {
-            if ($ch === "'" && $next === "'") {
-                $buf .= $next;
-                $i++;
-            } elseif ($ch === "'") {
-                $inSingle = false;
-            }
-            continue;
-        }
-
-        if ($inDouble) {
-            if ($ch === '"' && $next === '"') {
-                $buf .= $next;
-                $i++;
-            } elseif ($ch === '"') {
-                $inDouble = false;
-            }
-            continue;
-        }
-
-        if ($ch === "'") {
-            $inSingle = true;
-            continue;
-        }
-        if ($ch === '"') {
-            $inDouble = true;
-            continue;
-        }
-
-        if (!$inTrigger && preg_match('/\bCREATE\s+TRIGGER\b/i', $buf)) {
-            $inTrigger = true;
-        }
-
-        if ($ch === ';') {
-            if ($inTrigger) {
-                if (preg_match('/\bEND\s*;\s*$/i', $buf)) {
-                    $stmt = trim($buf);
-                    if ($stmt !== '') {
-                        $statements[] = $stmt;
-                    }
-                    $buf = '';
-                    $inTrigger = false;
-                }
-            } else {
-                $stmt = trim($buf);
-                if ($stmt !== '') {
-                    $statements[] = $stmt;
-                }
-                $buf = '';
-            }
-        }
-    }
-
-    $tail = trim($buf);
-    if ($tail !== '') {
-        $statements[] = $tail;
-    }
-
-    return $statements;
-}
-
 $fromMysql = in_array('--from-mysql', $argv, true) || (!empty(DB_SERVER) && !empty(DB_USERNAME) && !empty(DB_NAME));
 
-$statements = splitSqlStatements(file_get_contents($sqlFile));
+$statements = D1SchemaInitializer::splitSqlStatements(file_get_contents($sqlFile));
 $schemaOnly = $fromMysql;
 
 foreach ($statements as $stmt) {

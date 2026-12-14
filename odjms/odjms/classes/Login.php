@@ -18,10 +18,18 @@ class Login extends DBConnection {
 	public function login(){
 		extract($_POST);
 		$stmt = $this->conn->prepare("SELECT * from users where username = ? and password = ? ");
+		if(!$stmt){
+			return json_encode(array('status'=>'error','error'=>$this->conn->error));
+		}
 		$pw = md5($password);
 		$stmt->bind_param('ss',$username,$pw);
-		$stmt->execute();
+		if(!$stmt->execute()){
+			return json_encode(array('status'=>'error','error'=>$stmt->error ? $stmt->error : $this->conn->error));
+		}
 		$qry = $stmt->get_result();
+		if(!$qry){
+			return json_encode(array('status'=>'error','error'=>$this->conn->error));
+		}
 		if($qry->num_rows > 0){
 			$res = $qry->fetch_array();
 			if($res['status'] != 1){
